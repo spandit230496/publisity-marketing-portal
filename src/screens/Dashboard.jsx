@@ -24,6 +24,7 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianG
 import { biz, frappe, callMethod } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { StatCard, Loading, EmptyState, CardSkeleton } from '../components/Common';
+import QrOnboardingStep from '../components/QrOnboardingStep';
 
 function useDashboardData() {
   const { activeBusiness } = useAuth();
@@ -184,6 +185,9 @@ export default function Dashboard() {
           {new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
         </Typography>
       </Box>
+
+      {/* QR onboarding step — shown after login as the first guided step */}
+      <QrOnboardingStep />
 
       {/* Quick actions */}
       <Typography variant="overline" color="text.secondary">Quick Actions</Typography>
