@@ -30,6 +30,10 @@ export default function Offers() {
   const [sendTarget, setSendTarget] = useState(null); // { offer, campaign }
   const [sendPreview, setSendPreview] = useState(null);
   const [sending, setSending] = useState(false);
+  // Mode selection for sending an offer (Manual now vs Automatic scheduled)
+  const [modeOpen, setModeOpen] = useState(null); // offer being sent (null = closed)
+  const [mode, setMode] = useState('Manual'); // 'Manual' | 'Automatic'
+  const [scheduledAt, setScheduledAt] = useState('');
 
   const offersQ = useQuery({
     queryKey: ['offers', activeBusiness],
@@ -82,21 +86,35 @@ export default function Offers() {
     onError: (e) => toastError(e.message),
   });
 
-  // Create a manual Occasion Campaign for the offer, preview it, then send on confirm.
-  const startSend = async (offer) => {
+  // Create an Occasion Campaign for the offer with the chosen mode, then
+  // (Manual) preview + confirm, or (Automatic) schedule for the given datetime.
+  const startSend = async (offer, sendMode = 'Manual', when = '') => {
     try {
       setSendTarget({ offer });
-      const created = await frappe.create('Occasion Campaign', {
+      const isAutomatic = sendMode === 'Automatic';
+      const payload = {
         campaign_name: `${offer.offer_name} — ${offer.occasion_type}`,
         business: activeBusiness,
         occasion_type: offer.occasion_type,
-        sending_mode: 'Manual',
+        sending_mode: sendMode,
         occasion_offer: offer.name,
-        campaign_status: 'Draft',
+        campaign_status: isAutomatic ? 'Scheduled' : 'Draft',
         eligible_count: 0,
         sent_count: 0,
-      });
+      };
+      if (isAutomatic) {
+        if (!when) throw new Error('Please choose a schedule date and time.');
+        payload.scheduled_datetime = when;
+      }
+      const created = await frappe.create('Occasion Campaign', payload);
       const campaign = created?.message?.name || created?.name;
+      if (isAutomatic) {
+        // Automatic: just schedule — the scheduler fires it at the given time.
+        setSendTarget(null);
+        setSendPreview(null);
+        alert(`Offer scheduled for ${new Date(when).toLocaleString()}. It will send automatically at that time.`);
+        return;
+      }
       const preview = await callMethod('whatsapp_marketing.api.occasion_campaign.preview', { campaign });
       setSendTarget({ offer, campaign, preview: preview?.message });
       setSendPreview(preview?.message || null);
@@ -162,7 +180,7 @@ export default function Offers() {
                     <Button
                       fullWidth variant="contained" color="success" size="small"
                       startIcon={<SendIcon />} sx={{ mt: 2 }}
-                      onClick={() => startSend(o)}
+                      onClick={() => { setModeOpen(o); setMode('Manual'); setScheduledAt(''); }}
                     >
                       Send Offer
                     </Button>
@@ -221,6 +239,45 @@ export default function Offers() {
           </Card>
         ) : <EmptyState icon="🏷️" title="No coupons" subtitle="Coupons are generated when a campaign runs." />
       )}
+
+      {/* Send mode selection dialog (Manual now vs Automatic scheduled) */}
+      <Dialog open={Boolean(modeOpen)} onClose={() => setModeOpen(null)} fullWidth maxWidth="xs">
+        <DialogTitle>Send "{modeOpen?.offer_name}"</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2}>
+            <Typography variant="body2" color="text.secondary">
+              Choose how to send this offer to eligible customers.
+            </Typography>
+            <TextField select fullWidth label="Send Mode" value={mode} onChange={(e) => setMode(e.target.value)}>
+              <MenuItem value="Manual">Manual — send now (confirm first)</MenuItem>
+              <MenuItem value="Automatic">Automatic — schedule for a date & time</MenuItem>
+            </TextField>
+            {mode === 'Automatic' && (
+              <TextField
+                fullWidth type="datetime-local" label="Schedule date & time"
+                value={scheduledAt}
+                onChange={(e) => setScheduledAt(e.target.value)}
+                InputLabelProps={{ shrink: true }}
+                helperText="The offer is queued and sends automatically at this time."
+              />
+            )}
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setModeOpen(null)}>Cancel</Button>
+          <Button
+            variant="contained" color="success"
+            disabled={mode === 'Automatic' && !scheduledAt}
+            onClick={() => {
+              const offer = modeOpen;
+              setModeOpen(null);
+              startSend(offer, mode, scheduledAt);
+            }}
+          >
+            {mode === 'Automatic' ? 'Schedule' : 'Continue'}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       {/* Send offer confirm dialog */}
       <Dialog open={Boolean(sendTarget?.campaign)} onClose={() => !sending && setSendTarget(null)} fullWidth maxWidth="sm">
