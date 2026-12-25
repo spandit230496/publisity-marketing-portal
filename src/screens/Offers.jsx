@@ -9,6 +9,7 @@ import {
 import AddIcon from '@mui/icons-material/Add';
 import CardGiftcardIcon from '@mui/icons-material/CardGiftcard';
 import SendIcon from '@mui/icons-material/Send';
+import EditIcon from '@mui/icons-material/Edit';
 import { frappe, toastError, callMethod } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { Loading, EmptyState } from '../components/Common';
@@ -19,6 +20,7 @@ export default function Offers() {
   const [params] = useSearchParams();
   const [tab, setTab] = useState(params.get('add') ? 1 : 0);
   const [addOpen, setAddOpen] = useState(Boolean(params.get('add')));
+  const [editing, setEditing] = useState(null); // offer doc being edited (null = create)
   const [form, setForm] = useState({
     offer_name: '', occasion_type: 'Birthday', active: 1, discount_type: 'Percentage',
     discount_value: 0, validity_days: 7, coupon_prefix: '', maximum_usage: 100,
@@ -33,7 +35,7 @@ export default function Offers() {
     queryKey: ['offers', activeBusiness],
     queryFn: () => frappe.getList('Occasion Offer', {
       filters: JSON.stringify([['business', '=', activeBusiness]]),
-      fields: JSON.stringify(['name', 'offer_name', 'occasion_type', 'active', 'discount_type', 'discount_value', 'validity_days', 'coupon_prefix', 'maximum_usage']),
+      fields: JSON.stringify(['name', 'offer_name', 'occasion_type', 'active', 'discount_type', 'discount_value', 'validity_days', 'coupon_prefix', 'maximum_usage', 'minimum_order_value', 'maximum_discount']),
       order_by: 'creation desc',
     }),
     enabled: !!activeBusiness,
@@ -55,8 +57,28 @@ export default function Offers() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['offers'] });
       setAddOpen(false);
+      setEditing(null);
       setForm({ offer_name: '', occasion_type: 'Birthday', active: 1, discount_type: 'Percentage', discount_value: 0, validity_days: 7, coupon_prefix: '', maximum_usage: 100, minimum_order_value: 0, maximum_discount: 0 });
     },
+    onError: (e) => toastError(e.message),
+  });
+
+  // Edit an existing offer (same dialog, pre-filled, save via set_value per field).
+  const editMutation = useMutation({
+    mutationFn: (data) => frappe.update('Occasion Offer', editing.name, data),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['offers'] });
+      setAddOpen(false);
+      setEditing(null);
+      setForm({ offer_name: '', occasion_type: 'Birthday', active: 1, discount_type: 'Percentage', discount_value: 0, validity_days: 7, coupon_prefix: '', maximum_usage: 100, minimum_order_value: 0, maximum_discount: 0 });
+    },
+    onError: (e) => toastError(e.message),
+  });
+
+  // Toggle active/inactive.
+  const toggleMutation = useMutation({
+    mutationFn: ({ name, active }) => frappe.update('Occasion Offer', name, { active }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['offers'] }),
     onError: (e) => toastError(e.message),
   });
 
@@ -144,6 +166,35 @@ export default function Offers() {
                     >
                       Send Offer
                     </Button>
+                    <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
+                      <Button
+                        size="small" variant="outlined" startIcon={<EditIcon />}
+                        sx={{ flex: 1 }}
+                        onClick={() => {
+                          setEditing(o);
+                          setForm({
+                            offer_name: o.offer_name, occasion_type: o.occasion_type,
+                            active: o.active ? 1 : 0, discount_type: o.discount_type,
+                            discount_value: o.discount_value || 0, validity_days: o.validity_days || 7,
+                            coupon_prefix: o.coupon_prefix || '', maximum_usage: o.maximum_usage || 100,
+                            minimum_order_value: o.minimum_order_value || 0,
+                            maximum_discount: o.maximum_discount || 0,
+                          });
+                          setAddOpen(true);
+                        }}
+                      >
+                        Edit
+                      </Button>
+                      <Button
+                        size="small" variant={o.active ? 'outlined' : 'contained'}
+                        color={o.active ? 'warning' : 'success'}
+                        disabled={toggleMutation.isPending}
+                        sx={{ flex: 1 }}
+                        onClick={() => toggleMutation.mutate({ name: o.name, active: o.active ? 0 : 1 })}
+                      >
+                        {o.active ? 'Deactivate' : 'Activate'}
+                      </Button>
+                    </Stack>
                   </CardContent>
                 </Card>
               </Grid>
@@ -202,9 +253,9 @@ export default function Offers() {
         </DialogActions>
       </Dialog>
 
-      {/* Create offer dialog */}
-      <Dialog open={addOpen} onClose={() => setAddOpen(false)} fullWidth maxWidth="sm">
-        <DialogTitle>Create Offer</DialogTitle>
+      {/* Create / Edit offer dialog */}
+      <Dialog open={addOpen} onClose={() => { setAddOpen(false); setEditing(null); }} fullWidth maxWidth="sm">
+        <DialogTitle>{editing ? 'Edit Offer' : 'Create Offer'}</DialogTitle>
         <DialogContent>
           <Grid container spacing={2} sx={{ mt: 0 }}>
             <Grid item size={{xs: 12}}><TextField fullWidth label="Offer Name" value={form.offer_name} onChange={(e) => setForm({ ...form, offer_name: e.target.value })} required /></Grid>
@@ -227,9 +278,12 @@ export default function Offers() {
           </Grid>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setAddOpen(false)}>Cancel</Button>
-          <Button variant="contained" disabled={addMutation.isPending || !form.offer_name} onClick={() => addMutation.mutate(form)}>
-            {addMutation.isPending ? <CircularProgress size={20} /> : 'Save'}
+          <Button onClick={() => { setAddOpen(false); setEditing(null); }}>Cancel</Button>
+          <Button
+            variant="contained" disabled={(editing ? editMutation.isPending : addMutation.isPending) || !form.offer_name}
+            onClick={() => (editing ? editMutation : addMutation).mutate(form)}
+          >
+            {(editing ? editMutation.isPending : addMutation.isPending) ? <CircularProgress size={20} /> : 'Save'}
           </Button>
         </DialogActions>
       </Dialog>
