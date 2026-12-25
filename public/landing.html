@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Publisity — WhatsApp marketing for local businesses</title>
+  <meta name="description" content="Publisity sends personalized birthday, anniversary and promotional messages on WhatsApp, with coupon codes and delivery tracking built in. Set it up in minutes, no code required." />
+  <meta property="og:title" content="Publisity — WhatsApp marketing for local businesses" />
+  <meta property="og:description" content="Personalized WhatsApp messages, automatic scheduling, coupon codes and delivery tracking. Built for local businesses." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ============ Design tokens (landing-page-design skill) ============ */
+    :root {
+      --font: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --green-700: #075E54;
+      --green-600: #128C7E;
+      --green-500: #25D366;
+      --green-100: #DCFCE7;
+      --ink: #0A0A0A;
+      --ink-60: #4A4A4A;
+      --muted: #6B6B6B;
+      --line: #E7E8EA;
+      --bg: #FFFFFF;
+      --bg-soft: #F6F8F9;
+      --radius-lg: 8px;
+      --radius-xl: 12px;
+      --radius-2xl: 16px;
+      --radius-3xl: 24px;
+      /* spacing tokens */
+      --sp-25: 2px;
+      --sp-50: 4px;
+      --sp-75: 8px;
+      --sp-100: 12px;
+      --sp-200: 16px;
+      --sp-300: 24px;
+      --sp-400: 32px;
+      --sp-500: 40px;
+      --sp-600: 48px;
+      --sp-700: 64px;
+      --sp-800: 80px;
+      --sp-900: 96px;
+      --curve: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.5;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+
+    /* skip link (B10) */
+    .skip-link {
+      position: absolute; left: -9999px; top: 0; z-index: 100;
+      background: var(--ink); color: #fff; padding: var(--sp-100) var(--sp-200);
+      border-radius: 0 0 var(--radius-lg) 0; font-size: 14px;
+    }
+    .skip-link:focus { left: 0; }
+
+    .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 var(--sp-300); }
+
+    /* ============ Typography (named styles, B1) ============ */
+    .heading-1 { font-size: 48px; line-height: 1.08; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
+    .heading-2 { font-size: 36px; line-height: 1.15; font-weight: 800; letter-spacing: -0.015em; text-wrap: balance; }
+    .heading-3 { font-size: 30px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+    .heading-4 { font-size: 24px; line-height: 1.3; font-weight: 700; text-wrap: balance; }
+    .title-1 { font-size: 20px; line-height: 1.4; font-weight: 700; }
+    .title-2 { font-size: 18px; line-height: 1.4; font-weight: 700; }
+    .body-1 { font-size: 18px; line-height: 1.6; font-weight: 500; }
+    .body-2 { font-size: 16px; line-height: 1.6; font-weight: 500; }
+    .body-3 { font-size: 16px; line-height: 1.6; font-weight: 400; }
+    .caption-1 { font-size: 14px; line-height: 1.5; font-weight: 500; }
+    .caption-2 { font-size: 14px; line-height: 1.5; font-weight: 400; color: var(--muted); }
+    .button-md { font-size: 16px; line-height: 1.5; font-weight: 700; }
+
+    /* ============ Buttons (B1, B2, B9) ============ */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-75);
+      padding: var(--sp-100) var(--sp-300); border-radius: var(--radius-xl);
+      font-size: 16px; line-height: 1.5; font-weight: 700; cursor: pointer;
+      border: 1px solid transparent; transition: transform .3s var(--curve), background .3s var(--curve), box-shadow .3s var(--curve);
+    }
+    .btn:focus-visible { outline: 3px solid var(--green-500); outline-offset: 2px; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--green-700); color: #fff; }
+    .btn-primary:hover { background: var(--green-600); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(7, 94, 84, 0.22); }
+    .btn-secondary { background: #fff; color: var(--ink); border-color: var(--line); }
+    .btn-secondary:hover { background: var(--bg-soft); }
+    .btn-lg { padding: var(--sp-200) var(--sp-400); font-size: 17px; }
+
+    /* ============ Nav (B7) — floating, translucent, blur ============ */
+    .nav-wrap {
+      position: fixed; top: var(--sp-200); left: 0; right: 0; z-index: 50;
+      display: flex; justify-content: center; padding: 0 var(--sp-200);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between; gap: var(--sp-300);
+      width: 100%; max-width: 880px;
+      padding: var(--sp-100) var(--sp-200);
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(231, 232, 234, 0.8);
+      border-radius: var(--radius-2xl);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+    }
+    .brand { display: flex; align-items: center; gap: var(--sp-100); font-weight: 800; font-size: 18px; letter-spacing: -0.01em; }
+    .brand-mark { width: 30px; height: 30px; flex: none; }
+    .nav-links { display: flex; align-items: center; gap: var(--sp-300); }
+    .nav-links a { font-size: 15px; font-weight: 600; color: var(--ink-60); transition: color .3s var(--curve); }
+    .nav-links a:hover { color: var(--green-700); }
+    .nav-cta { display: flex; align-items: center; gap: var(--sp-200); }
+    .nav-cta .btn { padding: var(--sp-75) var(--sp-200); font-size: 14px; }
+
+    .nav-toggle {
+      display: none; width: 42px; height: 42px; border: 1px solid var(--line);
+      background: #fff; border-radius: var(--radius-xl); cursor: pointer;
+      position: relative; transition: background .3s var(--curve);
+    }
+    .nav-toggle:focus-visible { outline: 3px solid var(--green-500); outline-offset: 2px; }
+    .nav-toggle span {
+      position: absolute; left: 12px; right: 12px; height: 2px; background: var(--ink);
+      border-radius: 2px; transition: transform .35s var(--curve), opacity .2s var(--curve), top .35s var(--curve);
+    }
+    .nav-toggle span:nth-child(1) { top: 14px; }
+    .nav-toggle span:nth-child(2) { top: 20px; }
+    .nav-toggle span:nth-child(3) { top: 26px; }
+    .nav-toggle.open span:nth-child(1) { top: 20px; transform: rotate(45deg); }
+    .nav-toggle.open span:nth-child(2) { opacity: 0; }
+    .nav-toggle.open span:nth-child(3) { top: 20px; transform: rotate(-45deg); }
+
+    /* Mobile menu — full height panel (B7) */
+    .mobile-menu {
+      position: fixed; inset: 0; z-index: 49; display: none; flex-direction: column;
+      justify-content: flex-start; gap: var(--sp-100);
+      padding: calc(var(--sp-800) + var(--sp-200)) var(--sp-300) var(--sp-300);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a.mm-link {
+      font-size: 22px; font-weight: 700; padding: var(--sp-100) 0; color: var(--ink);
+      opacity: 0; transform: translateY(24px);
+      transition: opacity .4s var(--curve), transform .4s var(--curve), color .3s var(--curve);
+    }
+    .mobile-menu.open a.mm-link { opacity: 1; transform: translateY(0); }
+    .mobile-menu.open a.mm-link:nth-child(1) { transition-delay: .05s; }
+    .mobile-menu.open a.mm-link:nth-child(2) { transition-delay: .11s; }
+    .mobile-menu.open a.mm-link:nth-child(3) { transition-delay: .17s; }
+    .mobile-menu.open a.mm-link:nth-child(4) { transition-delay: .23s; }
+    .mobile-menu.open a.mm-link:nth-child(5) { transition-delay: .29s; }
+    .mobile-menu a.mm-link:hover { color: var(--green-700); }
+    .mobile-menu .btn { margin-top: var(--sp-200); align-self: flex-start; }
+
+    /* ============ Sections ============ */
+    section { position: relative; }
+    .section-pad { padding: var(--sp-900) 0; }
+    .section-head { max-width: 680px; margin-bottom: var(--sp-600); }
+    .section-head .eyebrow { display: inline-block; margin-bottom: var(--sp-100); font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--green-600); }
+    .section-head h2 { margin-bottom: var(--sp-200); }
+    .section-head p { color: var(--ink-60); }
+
+    /* ============ Hero (B5) ============ */
+    .hero { padding: calc(var(--sp-800) + var(--sp-700)) 0 var(--sp-700); }
+    .hero-inner { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: var(--sp-600); align-items: center; }
+    .hero-copy { max-width: 680px; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: var(--sp-75);
+      padding: var(--sp-50) var(--sp-100); margin-bottom: var(--sp-300);
+      background: var(--green-100); color: var(--green-700);
+      border-radius: 999px; font-size: 13px; font-weight: 700;
+    }
+    .hero h1 {
+      font-size: 56px; line-height: 1.05; font-weight: 800; letter-spacing: -0.025em; text-wrap: balance;
+      /* light theme heading gradient (B5) */
+      background: linear-gradient(90deg, #000000 0%, #666666 100%);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+      color: transparent;
+    }
+    .hero .sub { margin-top: var(--sp-300); color: var(--ink-60); max-width: 560px; }
+    .hero-actions { display: flex; align-items: center; gap: var(--sp-200); margin-top: var(--sp-400); flex-wrap: wrap; }
+    .hero-proof { display: flex; align-items: center; gap: var(--sp-200); margin-top: var(--sp-300); color: var(--muted); font-size: 14px; font-weight: 500; flex-wrap: wrap; }
+    .hero-proof .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--green-500); flex: none; }
+
+    /* Hero mock dashboard (product visual — not a real screenshot) */
+    .hero-visual { position: relative; }
+    .mock {
+      background: #fff; border: 1px solid var(--line); border-radius: var(--radius-3xl);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.10); overflow: hidden;
+    }
+    .mock-top { display: flex; align-items: center; gap: var(--sp-75); padding: var(--sp-200); border-bottom: 1px solid var(--line); }
+    .mock-top .m-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .mock-top .m-dot:nth-child(1) { background: #FF5F57; }
+    .mock-top .m-dot:nth-child(2) { background: #FEBC2E; }
+    .mock-top .m-dot:nth-child(3) { background: #28C840; }
+    .mock-top .m-url { margin-left: var(--sp-100); font-size: 12px; color: var(--muted); background: var(--bg-soft); padding: var(--sp-25) var(--sp-100); border-radius: 999px; }
+    .mock-body { padding: var(--sp-300); display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-200); }
+    .mock-stat { background: var(--bg-soft); border: 1px solid var(--line); border-radius: var(--radius-xl); padding: var(--sp-200); }
+    .mock-stat .num { font-size: 26px; font-weight: 800; color: var(--green-700); }
+    .mock-stat .lbl { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: var(--sp-25); }
+    .mock-stat.wide { grid-column: 1 / -1; }
+    .mock-row { display: flex; align-items: center; gap: var(--sp-100); padding: var(--sp-100) 0; border-bottom: 1px solid var(--line); }
+    .mock-row:last-child { border-bottom: 0; }
+    .mock-av { width: 34px; height: 34px; border-radius: 50%; background: var(--green-100); color: var(--green-700); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex: none; }
+    .mock-row .nm { font-size: 14px; font-weight: 700; }
+    .mock-row .st { font-size: 12px; color: var(--muted); }
+    .mock-row .tag { margin-left: auto; font-size: 11px; font-weight: 700; padding: var(--sp-25) var(--sp-75); border-radius: 999px; }
+    .tag-green { background: var(--green-100); color: var(--green-700); }
+    .tag-amber { background: #FEF3C7; color: #B45309; }
+    .mock-msg { margin-top: var(--sp-200); background: var(--green-100); border-radius: var(--radius-xl) var(--radius-xl) var(--radius-xl) var(--radius-25, 4px); padding: var(--sp-200); border: 1px solid #BBF7D0; }
+    .mock-msg .from { font-size: 12px; font-weight: 700; color: var(--green-700); margin-bottom: var(--sp-25); }
+    .mock-msg .txt { font-size: 13px; color: var(--ink-60); }
+    .mock-msg .coupon { display: inline-block; margin-top: var(--sp-75); background: #fff; border: 1px dashed var(--green-600); color: var(--green-700); font-weight: 800; font-size: 12px; padding: var(--sp-25) var(--sp-75); border-radius: var(--radius-lg); }
+
+    /* ============ Tagline reveal (B11) ============ */
+    .tagline { padding: var(--sp-900) 0; background: var(--bg-soft); }
+    .tagline-text { max-width: 680px; }
+    .tagline-text .word { display: inline; color: rgba(10, 10, 10, 0.28); transition: color .5s var(--curve); }
+    .tagline-text .word.lit, .tagline-text .word.lit-force { color: var(--ink); transition: none; }
+    .tagline-text { font-size: 34px; line-height: 1.3; font-weight: 800; letter-spacing: -0.01em; text-wrap: balance; }
+
+    /* ============ Benefits ============ */
+    .benefits-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sp-300); }
+    .benefit { padding: var(--sp-400); border: 1px solid var(--line); border-radius: var(--radius-2xl); background: #fff; transition: transform .4s var(--curve), box-shadow .4s var(--curve); }
+    .benefit:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.06); }
+    .benefit .icon { width: 48px; height: 48px; border-radius: var(--radius-xl); background: var(--green-100); display: flex; align-items: center; justify-content: center; margin-bottom: var(--sp-300); }
+    .benefit .icon svg { width: 24px; height: 24px; stroke: var(--green-700); }
+    .benefit h3 { margin-bottom: var(--sp-100); }
+    .benefit p { color: var(--ink-60); }
+
+    /* ============ How it works ============ */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-300); }
+    .step { position: relative; padding-top: var(--sp-400); }
+    .step .step-num {
+      width: 40px; height: 40px; border-radius: 50%; background: var(--green-700); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; margin-bottom: var(--sp-300);
+    }
+    .step h3 { margin-bottom: var(--sp-100); }
+    .step p { color: var(--ink-60); }
+
+    /* ============ Proof / stats ============ */
+    .proof { background: var(--green-700); color: #fff; }
+    .proof .section-head h2, .proof .section-head p { color: #fff; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-300); }
+    .stat { text-align: center; padding: var(--sp-300); border-radius: var(--radius-2xl); background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); }
+    .stat .s-num { font-size: 34px; font-weight: 800; color: var(--green-500); }
+    .stat .s-lbl { margin-top: var(--sp-50); font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.85); }
+
+    /* ============ FAQ ============ */
+    .faq-list { max-width: 760px; margin: 0 auto; }
+    .faq-item { border: 1px solid var(--line); border-radius: var(--radius-xl); margin-bottom: var(--sp-100); overflow: hidden; background: #fff; }
+    .faq-q { width: 100%; text-align: left; background: none; border: 0; cursor: pointer; padding: var(--sp-200) var(--sp-300); font-family: var(--font); font-size: 16px; font-weight: 700; color: var(--ink); display: flex; justify-content: space-between; align-items: center; gap: var(--sp-200); }
+    .faq-q:focus-visible { outline: 3px solid var(--green-500); outline-offset: -3px; }
+    .faq-q .chev { flex: none; width: 20px; height: 20px; stroke: var(--muted); transition: transform .3s var(--curve); }
+    .faq-item.open .faq-q .chev { transform: rotate(180deg); }
+    .faq-a { max-height: 0; overflow: hidden; transition: max-height .4s var(--curve); }
+    .faq-a-inner { padding: 0 var(--sp-300) var(--sp-300); color: var(--ink-60); }
+
+    /* ============ Final CTA ============ */
+    .final-cta { text-align: center; }
+    .final-cta .box { max-width: 760px; margin: 0 auto; padding: var(--sp-700) var(--sp-400); background: var(--bg-soft); border: 1px solid var(--line); border-radius: var(--radius-3xl); }
+    .final-cta h2 { margin-bottom: var(--sp-200); }
+    .final-cta p { color: var(--ink-60); margin-bottom: var(--sp-400); max-width: 560px; margin-left: auto; margin-right: auto; }
+
+    /* ============ Footer ============ */
+    footer { border-top: 1px solid var(--line); padding: var(--sp-600) 0; background: var(--bg); }
+    .foot { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-300); flex-wrap: wrap; }
+    .foot-brand { display: flex; align-items: center; gap: var(--sp-75); font-weight: 800; }
+    .foot-brand .brand-mark { width: 22px; height: 22px; }
+    .foot-links { display: flex; gap: var(--sp-300); }
+    .foot-links a { font-size: 14px; font-weight: 600; color: var(--ink-60); }
+    .foot-links a:hover { color: var(--green-700); }
+    .foot-copy { font-size: 13px; color: var(--muted); }
+
+    /* ============ Scroll reveals (B7) ============ */
+    .reveal { opacity: 0; transform: translateY(32px); transition: opacity .7s var(--curve), transform .7s var(--curve); }
+    .reveal.in, .reveal.force { opacity: 1; transform: translateY(0); transition: none; }
+
+    /* ============ Responsive ============ */
+    @media (max-width: 920px) {
+      .hero-inner { grid-template-columns: 1fr; gap: var(--sp-500); }
+      .hero h1 { font-size: 46px; }
+      .mock-body { grid-template-columns: 1fr 1fr; }
+      .benefits-grid { grid-template-columns: 1fr 1fr; }
+      .steps { grid-template-columns: 1fr; gap: var(--sp-400); }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 720px) {
+      .nav-links, .nav-cta .btn { display: none; }
+      .nav-toggle { display: block; }
+      .hero { padding-top: calc(var(--sp-800) + var(--sp-400)); }
+      .hero h1 { font-size: 38px; }
+      .tagline-text { font-size: 27px; }
+      .benefits-grid { grid-template-columns: 1fr; }
+      .mock-body { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .section-pad { padding: var(--sp-700) 0; }
+      .foot { flex-direction: column; align-items: flex-start; gap: var(--sp-200); }
+    }
+    @media (max-width: 420px) {
+      .hero h1 { font-size: 32px; }
+      .hero-actions .btn { width: 100%; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .mock-body { grid-template-columns: 1fr; }
+    }
+
+    /* reduced motion (B7, B11) */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .tagline-text .word { color: var(--ink); }
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ============ Floating nav ============ -->
+  <div class="nav-wrap">
+    <nav class="nav" aria-label="Main">
+      <a class="brand" href="#top" aria-label="Publisity home">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="5" fill="#075E54"/>
+          <path d="M8 12.2c1.2 1.3 2.5 2.4 4 3.2l1.6-1.6c.3-.3.7-.3 1-.1.7.3 1.4.5 2.2.6.4.1.7.4.7.8v2c0 .4-.4.8-.8.8C10.6 18.4 5.6 13.4 5.5 6.3c0-.4.4-.8.8-.8h2c.4 0 .7.3.8.7.1.8.3 1.5.6 2.2.1.3.1.7-.1 1L8 12.2z" fill="#fff"/>
+        </svg>
+        Publisity
+      </a>
+      <div class="nav-links">
+        <a href="#benefits">Why Publisity</a>
+        <a href="#how">How it works</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div class="nav-cta">
+        <a class="btn btn-primary" href="/login">Open the portal</a>
+      </div>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Mobile menu -->
+  <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <a class="mm-link" href="#top">Home</a>
+    <a class="mm-link" href="#benefits">Why Publisity</a>
+    <a class="mm-link" href="#how">How it works</a>
+    <a class="mm-link" href="#faq">FAQ</a>
+    <a class="btn btn-primary" href="/login">Open the portal</a>
+  </div>
+
+  <main id="main">
+    <!-- ============ Hero ============ -->
+    <section class="hero" id="top">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <span class="hero-badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.6 7.2 16.9l.9-5.4L4.2 7.7l5.4-.8L12 2z" fill="#25D366"/></svg>
+            For local businesses
+          </span>
+          <h1>WhatsApp marketing for local businesses, on autopilot</h1>
+          <p class="sub body-1">Publisity sends personalized birthday, anniversary and promotional messages on WhatsApp, with coupon codes and delivery tracking built in. Set it up in minutes, no code required.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="/login">Open the portal</a>
+            <a class="btn btn-secondary btn-lg" href="#how">See how it works</a>
+          </div>
+          <div class="hero-proof">
+            <span>Two minute setup</span><span class="dot"></span>
+            <span>No code required</span><span class="dot"></span>
+            <span>Cancel anytime</span>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="mock">
+            <div class="mock-top">
+              <span class="m-dot"></span><span class="m-dot"></span><span class="m-dot"></span>
+              <span class="m-url">publisity · dashboard</span>
+            </div>
+            <div class="mock-body">
+              <div class="mock-stat"><div class="num">128</div><div class="lbl">Customers</div></div>
+              <div class="mock-stat"><div class="num">3</div><div class="lbl">Active offers</div></div>
+              <div class="mock-stat wide"><div class="num">96%</div><div class="lbl">Delivery rate</div></div>
+              <div class="mock-stat wide">
+                <div class="lbl" style="margin:0 0 8px">Today's sends</div>
+                <div class="mock-row"><span class="mock-av">AR</span><div><div class="nm">Ashish Raj</div><div class="st">Birthday offer</div></div><span class="tag tag-green">Sent</span></div>
+                <div class="mock-row"><span class="mock-av">SP</span><div><div class="nm">Sandip Pandit</div><div class="st">Anniversary offer</div></div><span class="tag tag-green">Delivered</span></div>
+                <div class="mock-row"><span class="mock-av">MK</span><div><div class="nm">Manish Kumar</div><div class="st">Promo offer</div></div><span class="tag tag-amber">Queued</span></div>
+              </div>
+              <div class="mock-stat wide">
+                <div class="mock-msg">
+                  <div class="from">Cake Shake · WhatsApp</div>
+                  <div class="txt">Happy Birthday, Ashish! Enjoy 20% off with your coupon.</div>
+                  <span class="coupon">VFL-ASH7K2</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Tagline reveal (B11) ============ -->
+    <section class="tagline" id="tagline">
+      <div class="container">
+        <div class="tagline-text" id="taglineText">Stop sending birthday wishes one by one. Publisity turns your customer list into a marketing engine that runs itself.</div>
+      </div>
+    </section>
+
+    <!-- ============ Benefits ============ -->
+    <section class="section-pad" id="benefits">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Why Publisity</span>
+          <h2 class="heading-2">Everything you need to keep customers coming back</h2>
+          <p class="body-2">One tool replaces the spreadsheet, the manual copy paste, and the forgotten birthday.</p>
+        </div>
+        <div class="benefits-grid">
+          <div class="benefit reveal">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg></div>
+            <h3 class="title-1">Send in two clicks</h3>
+            <p class="body-3">Choose an offer, pick a mode, and Publisity handles the rest. No spreadsheets, no CSV exports, no manual copy paste.</p>
+          </div>
+          <div class="benefit reveal">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+            <h3 class="title-1">Schedules that never sleep</h3>
+            <p class="body-3">Birthdays, anniversaries and daily repeat sends fire on time, automatically, even while your shop is closed.</p>
+          </div>
+          <div class="benefit reveal">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V7a2 2 0 00-2-2h-4l-2-2H6a2 2 0 00-2 2v14a2 2 0 002 2h6"/><path d="M15 13l2 2 4-4"/></svg></div>
+            <h3 class="title-1">Coupons that convert</h3>
+            <p class="body-3">Every message gets a unique coupon code, generated automatically and attached to the right customer.</p>
+          </div>
+          <div class="benefit reveal">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2 4 4-8 2 4h6"/></svg></div>
+            <h3 class="title-1">Full delivery visibility</h3>
+            <p class="body-3">See exactly what was sent, delivered, read or failed, with clear human readable errors when something goes wrong.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ How it works ============ -->
+    <section class="section-pad" id="how" style="background:var(--bg-soft)">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">How it works</span>
+          <h2 class="heading-2">Live in three short steps</h2>
+          <p class="body-2">No developer, no setup wizard marathon. Just your store, your customers, and a schedule.</p>
+        </div>
+        <div class="steps">
+          <div class="step reveal">
+            <div class="step-num">1</div>
+            <h3 class="title-1">Create your profile</h3>
+            <p class="body-3">Add your store name, connect your WhatsApp number, and set up your first offer.</p>
+          </div>
+          <div class="step reveal">
+            <div class="step-num">2</div>
+            <h3 class="title-1">Import your customers</h3>
+            <p class="body-3">Paste or upload customer numbers. Publisity validates and dedupes them automatically.</p>
+          </div>
+          <div class="step reveal">
+            <div class="step-num">3</div>
+            <h3 class="title-1">Schedule the send</h3>
+            <p class="body-3">Choose manual now or automatic daily, and Publisity does the rest. You just watch the reports.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Proof / stats ============ -->
+    <section class="proof section-pad" id="proof">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 class="heading-2">Built to run your store's outreach for you</h2>
+          <p class="body-2">The capabilities are designed around how local shops actually talk to customers.</p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat reveal"><div class="s-num">2 min</div><div class="s-lbl">Setup time</div></div>
+          <div class="stat reveal"><div class="s-num">1 click</div><div class="s-lbl">Daily repeat</div></div>
+          <div class="stat reveal"><div class="s-num">100%</div><div class="s-lbl">Messages tracked</div></div>
+          <div class="stat reveal"><div class="s-num">0</div><div class="s-lbl">CSV exports</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="section-pad" id="faq">
+      <div class="container">
+        <div class="section-head reveal" style="margin-left:auto;margin-right:auto;text-align:center">
+          <span class="eyebrow">FAQ</span>
+          <h2 class="heading-2">Questions, answered</h2>
+        </div>
+        <div class="faq-list">
+          <div class="faq-item reveal">
+            <button class="faq-q">What does Publisity do?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+            <div class="faq-a"><div class="faq-a-inner body-3">Publisity is a WhatsApp marketing tool for local businesses. It sends personalized occasion and promotional messages to your customers, generates coupon codes, and tracks delivery and read status.</div></div>
+          </div>
+          <div class="faq-item reveal">
+            <button class="faq-q">Do I need a WhatsApp Business API account?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+            <div class="faq-a"><div class="faq-a-inner body-3">Yes. Publisity connects to your WhatsApp Business account through the official API, so messages come from your own number and stay within WhatsApp's approved channels.</div></div>
+          </div>
+          <div class="faq-item reveal">
+            <button class="faq-q">Is it hard to set up?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+            <div class="faq-a"><div class="faq-a-inner body-3">No. Create a business profile, connect WhatsApp, import customers, and schedule your first send. Most people are live in under ten minutes.</div></div>
+          </div>
+          <div class="faq-item reveal">
+            <button class="faq-q">Can it repeat daily?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+            <div class="faq-a"><div class="faq-a-inner body-3">Yes. Set a schedule and choose Repeat Daily. Publisity sends every day at that time until you stop it, so a promo keeps working without you touching it.</div></div>
+          </div>
+          <div class="faq-item reveal">
+            <button class="faq-q">Is my customer data safe?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+            <div class="faq-a"><div class="faq-a-inner body-3">Your customer list stays inside your own business workspace. Each business only sees its own customers and messages, and access is enforced by the backend.</div></div>
+          </div>
+          <div class="faq-item reveal">
+            <button class="faq-q">What does it cost?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+            <div class="faq-a"><div class="faq-a-inner body-3">Get in touch for current plans and pricing. There is no credit card required to explore the portal.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Final CTA ============ -->
+    <section class="section-pad final-cta" id="cta">
+      <div class="container">
+        <div class="box reveal">
+          <h2 class="heading-2">Ready to put your WhatsApp on autopilot?</h2>
+          <p class="body-2">Set up your business profile and send your first campaign today. No code, no spreadsheets.</p>
+          <a class="btn btn-primary btn-lg" href="/login">Open the portal</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ Footer ============ -->
+  <footer>
+    <div class="container foot">
+      <a class="foot-brand" href="#top">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="5" fill="#075E54"/>
+          <path d="M8 12.2c1.2 1.3 2.5 2.4 4 3.2l1.6-1.6c.3-.3.7-.3 1-.1.7.3 1.4.5 2.2.6.4.1.7.4.7.8v2c0 .4-.4.8-.8.8C10.6 18.4 5.6 13.4 5.5 6.3c0-.4.4-.8.8-.8h2c.4 0 .7.3.8.7.1.8.3 1.5.6 2.2.1.3.1.7-.1 1L8 12.2z" fill="#fff"/>
+        </svg>
+        Publisity
+      </a>
+      <div class="foot-links">
+        <a href="#benefits">Why Publisity</a>
+        <a href="#how">How it works</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <span class="foot-copy">© 2026 Publisity</span>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile nav toggle (animated lines + full-height panel)
+    (function () {
+      var toggle = document.getElementById('navToggle');
+      var menu = document.getElementById('mobileMenu');
+      function setOpen(open) {
+        toggle.classList.toggle('open', open);
+        menu.classList.toggle('open', open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        menu.setAttribute('aria-hidden', open ? 'false' : 'true');
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      }
+      toggle.addEventListener('click', function () {
+        setOpen(!menu.classList.contains('open'));
+      });
+      menu.querySelectorAll('a').forEach(function (a) {
+        a.addEventListener('click', function () { setOpen(false); });
+      });
+    })();
+
+    // FAQ accordion
+    document.querySelectorAll('.faq-item').forEach(function (item) {
+      var q = item.querySelector('.faq-q');
+      var a = item.querySelector('.faq-a');
+      q.addEventListener('click', function () {
+        var open = item.classList.toggle('open');
+        a.style.maxHeight = open ? a.scrollHeight + 'px' : '0px';
+      });
+    });
+
+    // Scroll reveals via IntersectionObserver (B7), with a safety fallback:
+    // if the observer does not fire (e.g. unusual embedding or reduced JS),
+    // reveal everything after a short delay so content is never left hidden.
+    (function () {
+      var els = document.querySelectorAll('.reveal');
+      var revealAll = function () {
+        // .force sets transition:none so the reveal is instant even where
+        // CSS transitions are throttled (e.g. headless/background tabs).
+        els.forEach(function (el) { el.classList.add('in', 'force'); });
+      };
+      if (!('IntersectionObserver' in window)) {
+        revealAll();
+        return;
+      }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+        });
+      }, { threshold: 0.15 });
+      els.forEach(function (el) { io.observe(el); });
+      // Safety net: never leave content hidden if observers are unavailable
+      // or fail to fire (e.g. some headless/embedded renderers).
+      setTimeout(revealAll, 2500);
+    })();
+
+    // Tagline word-by-word reveal (B11) — words activate one at a time
+    (function () {
+      var el = document.getElementById('taglineText');
+      if (!el) return;
+      var text = el.textContent.trim();
+      var words = text.split(/\s+/);
+      el.innerHTML = '';
+      var spans = [];
+      words.forEach(function (w, i) {
+        var s = document.createElement('span');
+        s.className = 'word';
+        s.textContent = w;
+        el.appendChild(s);
+        if (i < words.length - 1) el.appendChild(document.createTextNode(' '));
+        spans.push(s);
+      });
+      if (!('IntersectionObserver' in window)) {
+        spans.forEach(function (s) { s.classList.add('lit'); });
+        return;
+      }
+      var litAll = function () { spans.forEach(function (s) { s.classList.add('lit', 'lit-force'); }); };
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          var count = spans.length;
+          var start = Math.floor((count - 1) * 0.15); // start lighting a bit past the top
+          spans.forEach(function (s, i) {
+            setTimeout(function () { s.classList.add('lit'); }, i * 45);
+          });
+          io.disconnect();
+        });
+      }, { threshold: 0.4 });
+      io.observe(el);
+      // Safety net: never leave the tagline muted if observers fail to fire.
+      setTimeout(litAll, 2500);
+    })();
+  </script>
+</body>
+</html>
