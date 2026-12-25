@@ -5,11 +5,13 @@ import {
   Box, Typography, Card, CardContent, Grid, Button, Stack, Chip, TextField, MenuItem,
   Dialog, DialogTitle, DialogContent, DialogActions, CircularProgress, Tabs, Tab,
   List, ListItem, ListItemButton, ListItemText, ListItemAvatar, Avatar, Divider, Alert,
+  FormControlLabel, Checkbox,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import CardGiftcardIcon from '@mui/icons-material/CardGiftcard';
 import SendIcon from '@mui/icons-material/Send';
 import EditIcon from '@mui/icons-material/Edit';
+import StopIcon from '@mui/icons-material/Stop';
 import { frappe, toastError, callMethod } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { Loading, EmptyState } from '../components/Common';
@@ -34,6 +36,9 @@ export default function Offers() {
   const [modeOpen, setModeOpen] = useState(null); // offer being sent (null = closed)
   const [mode, setMode] = useState('Manual'); // 'Manual' | 'Automatic'
   const [scheduledAt, setScheduledAt] = useState('');
+  const [repeatDaily, setRepeatDaily] = useState(false);
+  // Stop a recurring schedule
+  const [stopTarget, setStopTarget] = useState(null);
 
   const offersQ = useQuery({
     queryKey: ['offers', activeBusiness],
@@ -54,6 +59,26 @@ export default function Offers() {
       limit_page_length: 200,
     }),
     enabled: !!activeBusiness,
+  });
+
+  // Active recurring (repeat_daily) schedules so the user can stop them.
+  const schedulesQ = useQuery({
+    queryKey: ['occasion-schedules', activeBusiness],
+    queryFn: () => frappe.getList('Occasion Campaign', {
+      filters: JSON.stringify([['business', '=', activeBusiness], ['repeat_daily', '=', 1], ['campaign_status', 'in', ['Scheduled', 'Running', 'Draft']]]),
+      fields: JSON.stringify(['name', 'campaign_name', 'occasion_type', 'scheduled_datetime', 'campaign_status', 'repeat_daily', 'sent_count']),
+      order_by: 'creation desc',
+    }),
+    enabled: !!activeBusiness,
+  });
+
+  const stopMutation = useMutation({
+    mutationFn: (name) => callMethod('whatsapp_marketing.api.occasion_campaign.stop', { campaign: name }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['occasion-schedules'] });
+      setStopTarget(null);
+    },
+    onError: (e) => toastError(e.message),
   });
 
   const addMutation = useMutation({
@@ -88,7 +113,7 @@ export default function Offers() {
 
   // Create an Occasion Campaign for the offer with the chosen mode, then
   // (Manual) preview + confirm, or (Automatic) schedule for the given datetime.
-  const startSend = async (offer, sendMode = 'Manual', when = '') => {
+  const startSend = async (offer, sendMode = 'Manual', when = '', repeat = false) => {
     try {
       setSendTarget({ offer });
       const isAutomatic = sendMode === 'Automatic';
@@ -101,6 +126,7 @@ export default function Offers() {
         campaign_status: isAutomatic ? 'Scheduled' : 'Draft',
         eligible_count: 0,
         sent_count: 0,
+        repeat_daily: repeat ? 1 : 0,
       };
       if (isAutomatic) {
         if (!when) throw new Error('Please choose a schedule date and time.');
@@ -112,7 +138,7 @@ export default function Offers() {
         // Automatic: just schedule — the scheduler fires it at the given time.
         setSendTarget(null);
         setSendPreview(null);
-        alert(`Offer scheduled for ${new Date(when).toLocaleString()}. It will send automatically at that time.`);
+        alert(`Offer scheduled for ${new Date(when).toLocaleString()}${repeat ? ' and will repeat daily until stopped.' : '. It will send automatically at that time.'}`);
         return;
       }
       const preview = await callMethod('whatsapp_marketing.api.occasion_campaign.preview', { campaign });
@@ -160,7 +186,38 @@ export default function Offers() {
       </Tabs>
 
       {tab === 0 && (
-        offersQ.isLoading ? <Loading label="Loading offers..." /> : offersQ.data?.message?.length ? (
+        <>
+        {schedulesQ.data?.message?.length > 0 && (
+          <Box sx={{ mb: 3 }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1 }}>
+              Active schedules (repeat daily)
+            </Typography>
+            <Stack spacing={1}>
+              {schedulesQ.data.message.map((s) => (
+                <Card key={s.name} variant="outlined">
+                  <CardContent sx={{ py: 1.5, '&:last-child': { pb: 1.5 } }}>
+                    <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
+                      <Box sx={{ minWidth: 0 }}>
+                        <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>{s.campaign_name}</Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          Next: {s.scheduled_datetime ? new Date(s.scheduled_datetime).toLocaleString() : '—'} • {s.occasion_type} • sent {s.sent_count || 0}
+                        </Typography>
+                      </Box>
+                      <Button
+                        size="small" color="error" variant="outlined"
+                        startIcon={<StopIcon />} disabled={stopMutation.isPending}
+                        onClick={() => setStopTarget(s)}
+                      >
+                        Stop
+                      </Button>
+                    </Stack>
+                  </CardContent>
+                </Card>
+              ))}
+            </Stack>
+          </Box>
+        )}
+        {offersQ.isLoading ? <Loading label="Loading offers..." /> : offersQ.data?.message?.length ? (
           <Grid container spacing={1.5}>
             {offersQ.data.message.map((o) => (
               <Grid item size={{xs: 12, sm: 6, md: 4}}key={o.name}>
@@ -180,7 +237,7 @@ export default function Offers() {
                     <Button
                       fullWidth variant="contained" color="success" size="small"
                       startIcon={<SendIcon />} sx={{ mt: 2 }}
-                      onClick={() => { setModeOpen(o); setMode('Manual'); setScheduledAt(''); }}
+                      onClick={() => { setModeOpen(o); setMode('Manual'); setScheduledAt(''); setRepeatDaily(false); }}
                     >
                       Send Offer
                     </Button>
@@ -218,7 +275,8 @@ export default function Offers() {
               </Grid>
             ))}
           </Grid>
-        ) : <EmptyState icon="🎁" title="No offers" subtitle="Create an offer to attach to campaigns." />
+        ) : <EmptyState icon="🎁" title="No offers" subtitle="Create an offer to attach to campaigns." />}
+        </>
       )}
 
       {tab === 1 && (
@@ -253,13 +311,19 @@ export default function Offers() {
               <MenuItem value="Automatic">Automatic — schedule for a date & time</MenuItem>
             </TextField>
             {mode === 'Automatic' && (
-              <TextField
-                fullWidth type="datetime-local" label="Schedule date & time"
-                value={scheduledAt}
-                onChange={(e) => setScheduledAt(e.target.value)}
-                InputLabelProps={{ shrink: true }}
-                helperText="The offer is queued and sends automatically at this time."
-              />
+              <>
+                <TextField
+                  fullWidth type="datetime-local" label="Schedule date & time"
+                  value={scheduledAt}
+                  onChange={(e) => setScheduledAt(e.target.value)}
+                  InputLabelProps={{ shrink: true }}
+                  helperText="The offer is queued and sends automatically at this time."
+                />
+                <FormControlLabel
+                  control={<Checkbox checked={repeatDaily} onChange={(e) => setRepeatDaily(e.target.checked)} />}
+                  label="Repeat daily until stopped"
+                />
+              </>
             )}
           </Stack>
         </DialogContent>
@@ -271,7 +335,7 @@ export default function Offers() {
             onClick={() => {
               const offer = modeOpen;
               setModeOpen(null);
-              startSend(offer, mode, scheduledAt);
+              startSend(offer, mode, scheduledAt, repeatDaily);
             }}
           >
             {mode === 'Automatic' ? 'Schedule' : 'Continue'}
@@ -306,6 +370,25 @@ export default function Offers() {
             onClick={confirmSend}
           >
             {sending ? <CircularProgress size={20} /> : 'Confirm Send'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Stop recurring schedule confirm dialog */}
+      <Dialog open={Boolean(stopTarget)} onClose={() => !stopMutation.isPending && setStopTarget(null)} fullWidth maxWidth="xs">
+        <DialogTitle>Stop recurring schedule?</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2">
+            This will stop "{stopTarget?.campaign_name}" from sending daily. Already scheduled messages are not affected.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setStopTarget(null)} disabled={stopMutation.isPending}>Cancel</Button>
+          <Button
+            variant="contained" color="error" disabled={stopMutation.isPending}
+            onClick={() => stopMutation.mutate(stopTarget?.name)}
+          >
+            {stopMutation.isPending ? <CircularProgress size={20} /> : 'Stop Schedule'}
           </Button>
         </DialogActions>
       </Dialog>
